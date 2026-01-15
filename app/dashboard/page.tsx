@@ -2,12 +2,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { Award, Briefcase, DollarSign } from "lucide-react"
+import { redirect } from "next/navigation"
 
 export default async function DashboardPage() {
   const session = await auth()
 
   if (!session?.user?.id) {
     return null
+  }
+
+  // Rediriger les admins vers le dashboard admin
+  if (session.user.role === "ADMIN") {
+    redirect("/dashboard/admin")
   }
 
   const user = await prisma.user.findUnique({

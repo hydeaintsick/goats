@@ -50,6 +50,7 @@ export const authConfig: NextAuthConfig = {
           email: user.email,
           name: `${user.firstName} ${user.lastName}`,
           image: user.profilePhoto || null,
+          role: user.role,
         }
       }
     })
@@ -66,6 +67,7 @@ export const authConfig: NextAuthConfig = {
       if (user) {
         token.id = user.id
         token.email = user.email
+        token.role = user.role
       }
       return token
     },
@@ -73,6 +75,7 @@ export const authConfig: NextAuthConfig = {
       if (session.user) {
         session.user.id = token.id as string
         session.user.email = token.email as string
+        session.user.role = token.role as "USER" | "ADMIN"
       }
       return session
     }

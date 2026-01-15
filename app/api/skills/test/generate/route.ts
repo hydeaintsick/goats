@@ -71,11 +71,31 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Get question count configuration for this level
+    const config = await prisma.appConfig.findUnique({
+      where: { key: "questionsPerLevel" },
+    })
+
+    // Default to 10 questions if config doesn't exist
+    const defaultQuestionCount = 10
+    const questionsPerLevel =
+      (config?.value as Record<SkillLevel, number>) || {
+        I: defaultQuestionCount,
+        II: defaultQuestionCount,
+        III: defaultQuestionCount,
+        IV: defaultQuestionCount,
+        V: defaultQuestionCount,
+      }
+
+    const questionCount =
+      questionsPerLevel[validatedData.level] || defaultQuestionCount
+
     // Always generate a new test on-demand
     const testData = await generateTest(
       technology.name,
       validatedData.level,
-      technology.category
+      technology.category,
+      questionCount
     )
 
     // Store test in database for retroactive consultation

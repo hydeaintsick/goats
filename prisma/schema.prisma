@@ -21,6 +21,7 @@ model User {
   location     String // Ville, Pays
   profilePhoto String? // URL Cloudinary
   dailyRate    Float? // TJM HT
+  role         UserRole    @default(USER)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -43,6 +44,11 @@ enum SkillLevel {
   III  // Specialist
   IV   // Expert
   V    // GOAT
+}
+
+enum UserRole {
+  USER
+  ADMIN
 }
 
 model Technology {
@@ -109,4 +115,14 @@ model TestAttempt {
   @@index([userId])
   @@index([testId])
   @@map("test_attempts")
+}
+
+model AppConfig {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique // Ex: "questionsPerLevel"
+  value     Json     // Stocke les valeurs par niveau: { "I": 10, "II": 10, ... }
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@map("app_configs")
 }

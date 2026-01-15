@@ -78,6 +78,19 @@ export function DialogTitle({ children, className }: DialogTitleProps) {
   )
 }
 
+interface DialogDescriptionProps {
+  children: React.ReactNode
+  className?: string
+}
+
+export function DialogDescription({ children, className }: DialogDescriptionProps) {
+  return (
+    <p className={cn("text-sm text-gray-600 dark:text-gray-400 mt-2", className)}>
+      {children}
+    </p>
+  )
+}
+
 interface DialogContentProps {
   children: React.ReactNode
   className?: string

@@ -49,6 +49,7 @@ export async function GET(
     return NextResponse.json({
       test: {
         id: test.id,
+        technologyId: test.technologyId,
         technologyName: test.technology.name,
         level: test.level,
         questions: questions.map((q) => ({

@@ -11,10 +11,14 @@ import {
   HelpCircle,
   LogOut,
   Award,
+  Shield,
+  BarChart3,
+  Settings,
+  Cog,
 } from "lucide-react"
-import { signOut } from "next-auth/react"
+import { signOut, useSession } from "next-auth/react"
 
-const menuItems = [
+const userMenuItems = [
   {
     href: "/dashboard/account",
     label: "My Account",
@@ -42,8 +46,34 @@ const menuItems = [
   },
 ]
 
+const adminMenuItems = [
+  {
+    href: "/dashboard/admin",
+    label: "Dashboard",
+    icon: BarChart3,
+  },
+  {
+    href: "/dashboard/admin/technologies",
+    label: "Technologies",
+    icon: Settings,
+  },
+  {
+    href: "/dashboard/admin/tests",
+    label: "Tests",
+    icon: FileText,
+  },
+  {
+    href: "/dashboard/admin/config",
+    label: "Configuration",
+    icon: Cog,
+  },
+]
+
 export function Sidebar() {
   const pathname = usePathname()
+  const { data: session } = useSession()
+  const isAdmin = session?.user?.role === "ADMIN"
+  const menuItems = isAdmin ? adminMenuItems : userMenuItems
 
   return (
     <div className="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 h-screen fixed left-0 top-0 flex flex-col">
@@ -59,7 +89,12 @@ export function Sidebar() {
       <nav className="flex-1 p-4 space-y-2">
         {menuItems.map((item) => {
           const Icon = item.icon
-          const isActive = pathname === item.href
+          const isActive =
+            pathname === item.href ||
+            (item.href !== "/dashboard/admin" &&
+              pathname.startsWith(item.href)) ||
+            (item.href === "/dashboard/admin" &&
+              pathname === "/dashboard/admin")
 
           return (
             <Link
@@ -68,7 +103,9 @@ export function Sidebar() {
               className={cn(
                 "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors",
                 isActive
-                  ? "bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium"
+                  ? isAdmin
+                    ? "bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 font-medium"
+                    : "bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium"
                   : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
               )}
             >

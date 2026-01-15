@@ -1,11 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { ArrowLeft, Award, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { TestModal } from "@/components/dashboard/test-modal"
 
 const LEVEL_NAMES: Record<string, string> = {
   I: "Rookie",
@@ -26,6 +25,7 @@ const LEVEL_DESCRIPTIONS: Record<string, string> = {
 export default function TechnologyDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const technologyId = params?.technologyId as string | undefined
 
   React.useEffect(() => {
@@ -46,15 +46,9 @@ export default function TechnologyDetailPage() {
   const [nextLevel, setNextLevel] = React.useState<string | null>(null)
   const [canTest, setCanTest] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(true)
-  const [testModalOpen, setTestModalOpen] = React.useState(false)
-  const [currentTest, setCurrentTest] = React.useState<any>(null)
   const [isGeneratingTest, setIsGeneratingTest] = React.useState(false)
 
-  React.useEffect(() => {
-    loadTechnologyDetails()
-  }, [technologyId])
-
-  const loadTechnologyDetails = async () => {
+  const loadTechnologyDetails = React.useCallback(async () => {
     if (!technologyId) {
       console.error("No technologyId in params")
       setIsLoading(false)
@@ -83,7 +77,31 @@ export default function TechnologyDetailPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [technologyId])
+
+  React.useEffect(() => {
+    loadTechnologyDetails()
+  }, [loadTechnologyDetails])
+
+  // Check for test result in URL params
+  React.useEffect(() => {
+    const testResult = searchParams?.get("testResult")
+    const score = searchParams?.get("score")
+    
+    if (testResult && score) {
+      if (testResult === "passed") {
+        alert(`Congratulations! You passed with ${parseFloat(score).toFixed(1)}%`)
+      } else {
+        alert(
+          `Test failed. You scored ${parseFloat(score).toFixed(1)}%. You need at least 80% to pass.`
+        )
+      }
+      // Reload technology details to show updated level
+      loadTechnologyDetails()
+      // Clean up URL params
+      router.replace(`/dashboard/skills/${technologyId}`)
+    }
+  }, [searchParams, router, technologyId, loadTechnologyDetails])
 
   const handleStartTest = async () => {
     if (!nextLevel || !technology) return
@@ -105,29 +123,11 @@ export default function TechnologyDetailPage() {
       }
 
       const data = await response.json()
-      setCurrentTest(data.test)
-      setTestModalOpen(true)
+      // Redirect to test page
+      router.push(`/dashboard/skills/test/${data.test.id}`)
     } catch (error: any) {
       alert(error.message || "Error generating test")
-    } finally {
       setIsGeneratingTest(false)
-    }
-  }
-
-  const handleTestComplete = async (passed: boolean, score: number) => {
-    setTestModalOpen(false)
-    setCurrentTest(null)
-
-    // Reload technology details to show updated level
-    await loadTechnologyDetails()
-
-    // Show result
-    if (passed) {
-      alert(`Congratulations! You passed with ${score.toFixed(1)}%`)
-    } else {
-      alert(
-        `Test failed. You scored ${score.toFixed(1)}%. You need at least 80% to pass.`
-      )
     }
   }
 
@@ -294,14 +294,6 @@ export default function TechnologyDetailPage() {
           </Card>
         )}
       </Card>
-
-      {/* Test Modal */}
-      <TestModal
-        open={testModalOpen}
-        onOpenChange={setTestModalOpen}
-        test={currentTest}
-        onTestComplete={handleTestComplete}
-      />
     </div>
   )
 }
