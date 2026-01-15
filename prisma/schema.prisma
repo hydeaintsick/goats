@@ -11,18 +11,102 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
   title        String // Mr/Mrs
   firstName    String
   lastName     String
   dateOfBirth  DateTime
-  email        String   @unique
+  email        String      @unique
   password     String // Hashé avec bcrypt
   location     String // Ville, Pays
   profilePhoto String? // URL Cloudinary
   dailyRate    Float? // TJM HT
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  skills       UserSkill[]
+  testAttempts TestAttempt[]
 
   @@map("users")
+}
+
+enum TechnologyCategory {
+  Software
+  Data
+  Security
+  Ops
+}
+
+enum SkillLevel {
+  I    // Rookie
+  II   // Apprentice
+  III  // Specialist
+  IV   // Expert
+  V    // GOAT
+}
+
+model Technology {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  category  TechnologyCategory
+  createdAt DateTime @default(now())
+
+  userSkills UserSkill[]
+  tests      Test[]
+
+  @@map("technologies")
+}
+
+model UserSkill {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String      @db.ObjectId
+  technologyId String      @db.ObjectId
+  level        SkillLevel
+  isMainSkill  Boolean     @default(false) // Pour sélection manuelle des 3 principales
+  unlockedAt   DateTime    @default(now())
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  technology Technology  @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, technologyId, level])
+  @@index([userId])
+  @@index([technologyId])
+  @@map("user_skills")
+}
+
+model Test {
+  id             String      @id @default(auto()) @map("_id") @db.ObjectId
+  technologyId   String      @db.ObjectId
+  level          SkillLevel
+  questions      Json // Array of questions with options
+  correctAnswers Json // Array of correct answer indices/arrays
+  createdAt      DateTime    @default(now())
+
+  technology   Technology    @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+  attempts     TestAttempt[]
+
+  @@index([technologyId, level])
+  @@map("tests")
+}
+
+model TestAttempt {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  testId      String   @db.ObjectId
+  answers     Json // Array of user answers
+  score       Float    // Percentage score
+  passed      Boolean
+  tabSwitches Int      @default(0) // Compteur de changements d'onglet
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  test Test  @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([testId])
+  @@map("test_attempts")
 }
