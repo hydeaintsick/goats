@@ -15,6 +15,7 @@ import {
   BarChart3,
   Settings,
   Cog,
+  GraduationCap,
 } from "lucide-react"
 import { signOut, useSession } from "next-auth/react"
 
@@ -28,6 +29,11 @@ const userMenuItems = [
     href: "/dashboard/skills",
     label: "My Skills",
     icon: Award,
+  },
+  {
+    href: "/dashboard/certificates",
+    label: "My Certificates",
+    icon: GraduationCap,
   },
   {
     href: "/dashboard/business",
